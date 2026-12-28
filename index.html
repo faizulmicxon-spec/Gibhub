@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIk1JQ1hPTiBjYWxjIiwgInNob3J0X25hbWUiOiAiTUlDWE9OIGNhbGMiLCAic3RhcnRfdXJsIjogIi4vaW5kZXguaHRtbCIsICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLCAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGIxMTIwIiwgInRoZW1lX2NvbG9yIjogIiMwZjE3MmEiLCAiZGVzY3JpcHRpb24iOiAiS2Fsa3VsYXRvciByZWtvZCBwZW1iZWxpYW4ga3JpcHRvLCBwdXJhdGEgRENBLCBkYW4gcGVuZ2lyYWFuIHVudHVuZy9ydWdpIGhhcmdhIHNlbWFzYS4ifQ==" />
+  <title>MICXON calc</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-dark: #0f766e;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 4px 0;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .currency-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .currency-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .currency-toggle button.active {
+      background: var(--accent);
+      color: #042f2e;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(145deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: var(--accent-dark);
+      color: var(--text);
+    }
+
+    .preview-line {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coin-badge {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 3px 9px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+
+    .meta-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .dca-right {
+      text-align: right;
+    }
+
+    .dca-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .dca-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #042f2e;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tx-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tx-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .tx-coin {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .tx-date {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: right;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 18px 8px;
+    }
+
+    .pnl-pos { color: #22c55e; }
+    .pnl-neg { color: #ef4444; }
+    .pnl-neu { color: var(--text-muted); }
+    .price-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .price-input-row input {
+      flex: 1;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .price-input-row input:focus {
+      border-color: var(--accent);
+    }
+    .btn-mini {
+      padding: 8px 12px;
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-secondary {
+      padding: 9px 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>MICXON calc</h1>
+        <p>Purata harga terkumpul automatik</p>
+      </div>
+      <div class="currency-toggle" aria-label="Pilih mata wang">
+        <button id="btnRM" class="active" type="button">RM</button>
+        <button id="btnUSD" type="button">USD</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); gap: 8px;">
+      <div class="kpi-card" style="padding: 12px;">
+        <div class="kpi-label">Jumlah Modal</div>
+        <div class="kpi-value" id="totalModal" style="font-size: 1rem;">RM 0.00</div>
+      </div>
+      <div class="kpi-card" style="padding: 12px;">
+        <div class="kpi-label">Nilai Semasa</div>
+        <div class="kpi-value" id="totalValue" style="font-size: 1rem;">RM 0.00</div>
+      </div>
+      <div class="kpi-card" style="padding: 12px;">
+        <div class="kpi-label">Untung / Rugi</div>
+        <div class="kpi-value" id="totalPnl" style="font-size: 1rem;">RM 0.00</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Tambah Pembelian</div>
+      <form id="txForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="coin">Simbol Koin</label>
+            <input type="text" id="coin" placeholder="cth: BTC, XRP" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="date">Tarikh Pembelian</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="form-group">
+            <label for="cost">Jumlah Harga (<span id="currencyLabel">RM</span>)</label>
+            <input type="number" id="cost" step="any" min="0.000001" placeholder="cth: 500" required />
+          </div>
+          <div class="form-group">
+            <label for="qty">Kuantiti Koin</label>
+            <input type="number" id="qty" step="any" min="0.00000001" placeholder="cth: 0.0012" required />
+          </div>
+        </div>
+        <div class="preview-line" id="unitPreview"></div>
+        <button type="submit" class="btn-primary">Simpan Pembelian</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Kemaskini Harga Semasa (Manual)</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="priceCoin">Simbol Koin</label>
+          <input type="text" id="priceCoin" list="coinSuggestions" placeholder="cth: BTC" autocomplete="off" />
+          <datalist id="coinSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="currentPrice">Harga Semasa / Unit (<span id="priceCurrLabel">RM</span>)</label>
+          <input type="number" id="currentPrice" step="any" min="0" placeholder="cth: 420000" />
+        </div>
+      </div>
+      <button type="button" id="btnSavePrice" class="btn-primary" style="margin-top: 12px;">Simpan Harga Semasa</button>
+      <div class="btn-row">
+        <button type="button" id="btnExportJson" class="btn-secondary">Eksport Sandaran (JSON)</button>
+        <button type="button" id="btnImportJson" class="btn-secondary">Import Sandaran</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+    </section>
+
+    <section class="card">
+      <div class="card-title">Ringkasan Purata Harga (DCA)</div>
+      <div class="summary-list" id="summaryList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Sejarah Pembelian</div>
+      <div class="filter-chips" id="filterChips"></div>
+      <div class="tx-list" id="txList"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "rekod_kripto_dca_v2";
+    const PRICES_KEY = "rekod_kripto_market_prices_v1";
+    const CURRENCY_KEY = "rekod_kripto_currency";
+
+    const DEFAULT_DATA = [
+      { id: 1, date: "2026-12-10", coin: "BTC", cost: 500, qty: 0.0012 },
+      { id: 2, date: "2026-12-15", coin: "XRP", cost: 300, qty: 30 },
+      { id: 3, date: "2026-12-20", coin: "QNT", cost: 400, qty: 0.85 }
+    ];
+
+    let records = loadRecords();
+    let marketPrices = loadMarketPrices();
+    let currency = localStorage.getItem(CURRENCY_KEY) || "RM";
+    let activeFilter = "SEMUA";
+
+    const form = document.getElementById("txForm");
+    const coinInput = document.getElementById("coin");
+    const dateInput = document.getElementById("date");
+    const costInput = document.getElementById("cost");
+    const qtyInput = document.getElementById("qty");
+    const unitPreview = document.getElementById("unitPreview");
+    const currencyLabel = document.getElementById("currencyLabel");
+    const priceCurrLabel = document.getElementById("priceCurrLabel");
+    const priceCoinInput = document.getElementById("priceCoin");
+    const currentPriceInput = document.getElementById("currentPrice");
+    const btnSavePrice = document.getElementById("btnSavePrice");
+    const btnExportJson = document.getElementById("btnExportJson");
+    const btnImportJson = document.getElementById("btnImportJson");
+    const importFileInput = document.getElementById("importFile");
+    const btnRM = document.getElementById("btnRM");
+    const btnUSD = document.getElementById("btnUSD");
+
+    dateInput.value = new Date().toISOString().split("T")[0];
+
+    function loadRecords() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+      return [...DEFAULT_DATA];
+    }
+
+    function loadMarketPrices() {
+      try {
+        const saved = localStorage.getItem(PRICES_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function saveMarketPrices() {
+      localStorage.setItem(PRICES_KEY, JSON.stringify(marketPrices));
+    }
+
+    function fmtMoney(val, decimals = 2) {
+      return `${currency} ${Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      })}`;
+    }
+
+    function fmtSignedMoney(val) {
+      const sign = val > 0 ? "+" : val < 0 ? "-" : "";
+      return `${sign}${currency} ${Math.abs(Number(val)).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    function fmtUnitPrice(val) {
+      if (val >= 1000) return fmtMoney(val, 2);
+      if (val >= 1) return fmtMoney(val, 4);
+      return fmtMoney(val, 6);
+    }
+
+    function fmtQty(val) {
+      return Number(val).toLocaleString("en-US", { maximumFractionDigits: 8 });
+    }
+
+    function updateUnitPreview() {
+      const cost = parseFloat(costInput.value);
+      const qty = parseFloat(qtyInput.value);
+      if (cost > 0 && qty > 0) {
+        unitPreview.textContent = `Anggaran harga seunit: ${fmtUnitPrice(cost / qty)}`;
+      } else {
+        unitPreview.textContent = "";
+      }
+    }
+
+    costInput.addEventListener("input", updateUnitPreview);
+    qtyInput.addEventListener("input", updateUnitPreview);
+
+    function setCurrency(next) {
+      currency = next;
+      localStorage.setItem(CURRENCY_KEY, next);
+      currencyLabel.textContent = next;
+      priceCurrLabel.textContent = next;
+      btnRM.classList.toggle("active", next === "RM");
+      btnUSD.classList.toggle("active", next === "USD");
+      updateUnitPreview();
+      render();
+    }
+
+    btnRM.addEventListener("click", () => setCurrency("RM"));
+    btnUSD.addEventListener("click", () => setCurrency("USD"));
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const coin = coinInput.value.trim().toUpperCase();
+      const date = dateInput.value;
+      const cost = parseFloat(costInput.value);
+      const qty = parseFloat(qtyInput.value);
+
+      if (!coin || !date || !(cost > 0) || !(qty > 0)) return;
+
+      records.unshift({
+        id: Date.now(),
+        date,
+        coin,
+        cost,
+        qty
+      });
+
+      saveRecords();
+      coinInput.value = "";
+      costInput.value = "";
+      qtyInput.value = "";
+      unitPreview.textContent = "";
+      render();
+    });
+
+    btnSavePrice.addEventListener("click", () => {
+      const coin = priceCoinInput.value.trim().toUpperCase();
+      const price = parseFloat(currentPriceInput.value);
+      if (!coin || !(price >= 0) || Number.isNaN(price)) return;
+      marketPrices[coin] = price;
+      saveMarketPrices();
+      currentPriceInput.value = "";
+      render();
+    });
+
+    window.setCoinPriceInline = function(coin) {
+      const input = document.getElementById(`inlinePrice_${coin}`);
+      if (!input) return;
+      const val = parseFloat(input.value);
+      if (Number.isNaN(val) || val < 0) return;
+      marketPrices[coin] = val;
+      saveMarketPrices();
+      render();
+    };
+
+    window.deleteRecord = function(id) {
+      records = records.filter((r) => r.id !== id);
+      saveRecords();
+      render();
+    };
+
+    btnExportJson.addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        currency,
+        records,
+        marketPrices
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sandaran_kripto_dca_${new Date().toISOString().split("T")[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    btnImportJson.addEventListener("click", () => importFileInput.click());
+
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (Array.isArray(parsed.records)) {
+            records = parsed.records;
+            saveRecords();
+          }
+          if (parsed.marketPrices && typeof parsed.marketPrices === "object") {
+            marketPrices = parsed.marketPrices;
+            saveMarketPrices();
+          }
+          if (parsed.currency === "RM" || parsed.currency === "USD") {
+            currency = parsed.currency;
+            localStorage.setItem(CURRENCY_KEY, currency);
+          }
+          setCurrency(currency);
+        } catch (err) {
+          alert("Fail sandaran tidak sah.");
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = "";
+    });
+
+    function render() {
+      const groups = {};
+      let grandTotal = 0;
+
+      records.forEach((r) => {
+        grandTotal += Number(r.cost);
+        if (!groups[r.coin]) {
+          groups[r.coin] = { coin: r.coin, totalCost: 0, totalQty: 0, count: 0 };
+        }
+        groups[r.coin].totalCost += Number(r.cost);
+        groups[r.coin].totalQty += Number(r.qty);
+        groups[r.coin].count += 1;
+      });
+
+      const coinNames = Object.keys(groups).sort();
+
+      // Update datalist suggestions
+      const dl = document.getElementById("coinSuggestions");
+      if (dl) {
+        dl.innerHTML = coinNames.map((c) => `<option value="${c}"></option>`).join("");
+      }
+
+      let totalCurrentValue = 0;
+      let hasAnyPrice = false;
+      coinNames.forEach((sym) => {
+        const g = groups[sym];
+        const px = marketPrices[sym];
+        if (typeof px === "number" && !Number.isNaN(px) && px > 0) {
+          totalCurrentValue += g.totalQty * px;
+          hasAnyPrice = true;
+        } else {
+          totalCurrentValue += g.totalCost;
+        }
+      });
+
+      const totalPnl = totalCurrentValue - grandTotal;
+      document.getElementById("totalModal").textContent = fmtMoney(grandTotal, 2);
+      document.getElementById("totalValue").textContent = hasAnyPrice ? fmtMoney(totalCurrentValue, 2) : "-";
+
+      const totalPnlEl = document.getElementById("totalPnl");
+      if (!hasAnyPrice) {
+        totalPnlEl.textContent = "-";
+        totalPnlEl.className = "kpi-value pnl-neu";
+      } else {
+        totalPnlEl.textContent = fmtSignedMoney(totalPnl);
+        totalPnlEl.className = "kpi-value " + (totalPnl > 0 ? "pnl-pos" : totalPnl < 0 ? "pnl-neg" : "pnl-neu");
+      }
+
+      // Render Summary (DCA + PnL + Inline Current Price Input)
+      const summaryList = document.getElementById("summaryList");
+      if (coinNames.length === 0) {
+        summaryList.innerHTML = `<div class="empty-state">Belum ada rekod pembelian.</div>`;
+      } else {
+        summaryList.innerHTML = coinNames
+          .map((sym) => {
+            const g = groups[sym];
+            const avg = g.totalQty > 0 ? g.totalCost / g.totalQty : 0;
+            const px = marketPrices[sym];
+            const hasPx = typeof px === "number" && !Number.isNaN(px) && px > 0;
+            const curVal = hasPx ? g.totalQty * px : 0;
+            const pnl = hasPx ? curVal - g.totalCost : 0;
+            const pnlPct = hasPx && g.totalCost > 0 ? (pnl / g.totalCost) * 100 : 0;
+            const pnlClass = !hasPx ? "pnl-neu" : pnl > 0 ? "pnl-pos" : pnl < 0 ? "pnl-neg" : "pnl-neu";
+
+            return `
+              <div class="summary-item" style="flex-direction: column; align-items: stretch;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <div>
+                    <span class="coin-badge">${g.coin}</span>
+                    <div class="meta-text">${fmtQty(g.totalQty)} unit • ${g.count} belian</div>
+                    <div class="meta-text">Modal: ${fmtMoney(g.totalCost, 2)}</div>
+                  </div>
+                  <div class="dca-right">
+                    <div class="dca-label">Purata DCA</div>
+                    <div class="dca-value">${fmtUnitPrice(avg)}</div>
+                    <div class="meta-text ${pnlClass}" style="font-weight:700; margin-top:2px;">
+                      ${hasPx ? `${fmtSignedMoney(pnl)} (${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)}%)` : "Tiada harga semasa"}
+                    </div>
+                  </div>
+                </div>
+                <div class="price-input-row">
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    id="inlinePrice_${g.coin}"
+                    value="${hasPx ? px : ""}"
+                    placeholder="Harga semasa ${g.coin} (${currency})"
+                  />
+                  <button type="button" class="btn-mini" onclick="setCoinPriceInline('${g.coin}')">Kira P&L</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Render Filter Chips
+      const filterChips = document.getElementById("filterChips");
+      if (activeFilter !== "SEMUA" && !coinNames.includes(activeFilter)) {
+        activeFilter = "SEMUA";
+      }
+      const allFilters = ["SEMUA", ...coinNames];
+      filterChips.innerHTML = allFilters
+        .map(
+          (f) =>
+            `<button type="button" class="chip ${activeFilter === f ? "active" : ""}" data-filter="${f}">${f}</button>`
+        )
+        .join("");
+
+      filterChips.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeFilter = chip.dataset.filter;
+          render();
+        });
+      });
+
+      // Render History
+      const txList = document.getElementById("txList");
+      const filtered =
+        activeFilter === "SEMUA"
+          ? records
+          : records.filter((r) => r.coin === activeFilter);
+
+      if (filtered.length === 0) {
+        txList.innerHTML = `<div class="empty-state">Tiada transaksi untuk paparan ini.</div>`;
+      } else {
+        txList.innerHTML = filtered
+          .map((r) => {
+            const unitPrice = r.qty > 0 ? r.cost / r.qty : 0;
+            const px = marketPrices[r.coin];
+            const hasPx = typeof px === "number" && !Number.isNaN(px) && px > 0;
+            const txPnl = hasPx ? (r.qty * px) - r.cost : 0;
+            const pnlClass = !hasPx ? "pnl-neu" : txPnl > 0 ? "pnl-pos" : txPnl < 0 ? "pnl-neg" : "pnl-neu";
+            return `
+              <div class="tx-item">
+                <div class="tx-info">
+                  <div class="tx-top">
+                    <span class="tx-coin">${r.coin}</span>
+                    <span class="tx-date">${r.date}</span>
+                  </div>
+                  <div class="meta-text">${fmtQty(r.qty)} unit • ${fmtUnitPrice(unitPrice)} / unit</div>
+                  <div class="meta-text ${pnlClass}" style="font-weight:600;">
+                    ${hasPx ? `Anggaran P&L: ${fmtSignedMoney(txPnl)}` : "Masukkan harga semasa untuk kira P&L"}
+                  </div>
+                </div>
+                <div>
+                  <div class="tx-amount">${fmtMoney(r.cost, 2)}</div>
+                  <div style="text-align:right; margin-top:4px;">
+                    <button type="button" class="btn-del" onclick="deleteRecord(${r.id})">Padam</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    setCurrency(currency);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
